@@ -1,61 +1,168 @@
-# zgd-代码说明以及物理图景
+# ZGD 论文配套代码（Z-几何动力学）
 
-本仓库包含 ZGD（Z-几何动力学）理论系列论文的核心验证数值代码。所有代码均基于公开观测数据编写，依赖标准科学计算库（NumPy、SciPy、Matplotlib 等），运行方式为 `python <文件名>.py`。
+本仓库是 ZGD（Z-几何动力学）论文体系的配套计算代码，按物理主题和计算流程分区整理。当前收录论文一（ZGD01）与附篇01（ZGD附篇01）的全部数值代码及必要输入数据；论文二、论文三及附篇02–04以解析推导和代数计算为主，没有独立数值脚本。主结果统一采用**共享时间—视界通道的物理基准**
 
-## 一、 核心代码与论文对应关系
+\[
+Z_0=\frac{64.84}{70.85}=0.9151729,\qquad
+a_{0,\rm bg}=Z_0a_0=1.8693554\times10^{-10}\ \mathrm{m\,s^{-2}},
+\]
 
-### 1. 并合星系团验证
-*   **`bullet01a.py`** — 双 \(\beta\) 模型 ZGD 有效引力场计算，输出透镜峰偏移量、物理根源验证数据及可视化图表。
-*   **`bullet_newton_only01.py`** — 纯牛顿对照组，关闭几何修正项，用于量化其独立贡献。
+其中裸几何值 \(a_0=c^2/R_p=2.042625406\times10^{-10}\,\mathrm{m\,s^{-2}}\)（\(R_p=4.4\times10^{26}\,\mathrm{m}\)）。公开仓库只保留物理基准主结果，不混用裸基准。
 
-### 2. 星系旋转曲线与径向加速度检验
-*   **`sparc09.py`** — 读取 SPARC 质量模型，计算渐近探针的整体偏移量（+12.5%），并生成速度散点图与直方图（`sparc_zgd_validation.png`）。*（注：此脚本同时也输出了未扣除重子项的纯速度比值违反数 30/175，作为早期探索。论文中严格的上界定理检验以 `sparc17.py` 为准。）*
-*   **`sparc17.py`** — 严格的上界定理操作化检验脚本。扣除了重子项（\(V_{\text{bar}}\)），计算残余几何场代理 \(\eta\)，输出最终的 10/175 违反数。同时生成点质量高估量的 L 型断层图（`sparc_delta_overestimation.png`）。
-*   **`c_q_verification.py`** — **核心脚本**。执行 \(C_{\text{ours}}\)、纯几何重整标度 \(g\) 以及 RAR 精确插值的代数分离对比。生成 `c_q_verification.png`，论证 \(C_{\text{ours}} = q + g\) 的代数假象，并展示 \(g\) 的环境依赖提示性梯度（深端 0.66，盘星系 0.58）。
-*   **`rar_truncation_test.py`** — **新增核心脚本**。利用全部 3391 个径向数据点，固定裸几何 \(a_0\) 并单参数拟合 RAR 关系。定量展示了 ZGD 裸公式在高加速端（\(x>3\)）的约 \(2\sigma\) 系统性偏离，以及引入高加速度截断 \(f_{\text{trunc}}\) 后残差归零（\(z=+0.2\)），并从数据中直接反演了经验截断因子。生成 `direction2_rar_fit.png` 与 `direction2_ftrunc.png`。
-*   **`sigma_c_coverage.py`** — **新增核心脚本**。基于 SPARC 3.6\(\mu\)m 测光与 Table1 的盘标长，计算指数盘平均光度面密度。展示了 \(\log q\) 与 \(\log \bar{\Sigma}_{\text{light}}\) 的强正相关（\(R^2=0.642\)），并通过残差分析证明了约 \(30\%\) 的覆盖缺口与富气矮星系的气体未计入高度同步。生成 `sigma_c_test_final.png`。
+## 1. 目录结构
 
-### 3. 星系团核心引力透镜
-*   **`bcgicm.py`** — 基准模型。固定 \(f_{\text{bar}} = 0.20\)，扫描 BCG/ICM 质量比，生成 `lensing_mass_ratio_scan.png`。
-*   **`bcgicm_fbar_scan.py`** — 扩展模型。扫描 \((f_{\text{bar}}, M_{\text{BCG}}/M_{\text{ICM}})\) 二维网格，输出附录表 `tab:fbar_scan` 的全部数值，并生成 `lensing_fbar_scan.png`。**这是正文“真实富团核心（\(f_{\text{bar}} \sim 0.05\)）填补约 1.16 倍”这一结论的直接代码来源。**
+```text
+代码/
+├── README.md
+├── requirements.txt
+├── .gitignore
+├── 01_closure_forward/           闭合、2/π 几何起源、三维正演与 NGC 6503
+├── 02_sparc_stats/               SPARC 物理基准统计、RAR、q/Σ_c/C、P7 联合拟合
+├── 03_wide_binary/               宽双星两点源 p=3 三维直解与预言
+├── 04_bullet_cluster/            子弹星系团 1E 0657-56 偏移与牛顿对照
+├── 05_lensing/                   星系团强透镜（BCG+ICM 模型与 f_bar 扫描）
+├── 06_cosmology/                 DESI BAO、Madau 附录与 Δ(z) 重整化脚本
+├── 07_solar_system_local_env/    太阳系约束与银河系局域环境场
+└── 08_appendix01_cmb_h0/         附篇01：局部 H0–物质密度相关性（Cosmicflows-4）
+```
 
-### 4. 非线性场方程三维正演
-*   **`zgd_galaxy_3d_fft.py`** — 利用快速傅里叶变换（FFT）迭代求解 \(p=3\) 拉普拉斯方程。模拟盘星系与外部弥散晕的相互作用，证明非线性通量重分配与等势面拓扑重构。生成 `zgd_3d_slice_highres.png`。
+## 2. 环境与运行方式
 
-### 5. 宇宙学 DESI DR2 拟合与检验
-*   **`step1.py` — `step4.py`** — 论文一的双幂律（DPL）唯象拟合。
-*   **`caijue.py`** — 用于复现论文一宇宙学部分对 DESI DR2 BAO 数据的全部关键数值。
-    *   **注意**：需与官方数据文件 `desi_gaussian_bao_ALL_GCcomb_mean.txt` 和 `desi_gaussian_bao_ALL_GCcomb_cov.txt` 放在同一目录。
-*   **`dz_renorm_test.py`** — 用于检验“线性结构增长因子是否足以驱动重整化”的阴性测试脚本。
-*   **`dz_renorm_test_time.py`** — 用于检验“线性结构增长率+记忆核时间积分”能否复现 DR2 的 \(\delta(z)\) 廓线。结果为端元夹击失败，证明线性映射族无效。
-*   **`appendix_D_madau_fit.py`** — 实现 ZGD 理论中“引力井图景”下的一维视线累积唯象模型，并利用 DESI DR2 BAO 数据以及 Herrera-Alcantar 等人（2026）的多红移 Ly\(\alpha\) 数据对该模型进行参数拟合。
+```bash
+pip install -r requirements.txt
+python 02_sparc_stats/sparc09.py
+```
 
-### 6. 近场哈勃常数检验（附篇）
-*   **`habo01.py`** — 利用 Cosmicflows-4 星系群数据，逐天区测量局部哈勃常数，检验与物质密度的负相关性。
-    *   **注意**：需使用数据文件 `table3.bat`（来源：CDS）。
+- Python 3.9 及以上；依赖 `numpy`、`scipy`、`matplotlib`、`pandas`，附篇01 另需 `healpy`（已列入 `requirements.txt`）。
+- 核心脚本统一使用**相对于脚本自身目录**的路径读取数据与写出结果，因此可以从仓库根目录或任意工作目录直接运行；每个目录所需的数据文件已随对应目录附上。
+- 公开仓库只包含编号 `01`–`08` 的目录、`README.md`、`requirements.txt` 与 `.gitignore`；历史旧版与辅助脚本不在公开仓库中。
+- 运行宽双星扫描前请确认机器负载；`03_wide_binary/` 中的 `.sh` 为批量/续跑脚本，`wb_theta_*.log` 等日志既是生产记录，也是 `wb_phase_avg_final_2026-12-19.py` 与 `wb_phase_low.py` 的输入数据，请勿删除。
+- 本仓库只收录代码与必要输入数据，不保证每个脚本自动生成与论文排版完全一致的图；生成的图片、日志会写回脚本目录。
 
----
+## 3. 各目录内容
 
-## 二、 历史归档代码（Legacy）
+### 01_closure_forward
 
-以下代码为早期探索版本，因数据处理管线的更新或理论叙事的修正，已被取代。**请勿用其复现当前版本的论文图表**。
+闭合关系、2/π 几何因子、三维 \(p=3\) 求解器、正向几何与 NGC 6503 端到端检验。
 
-*   **`sparc17_legacy.py`** — 早期管线的 SPARC 分析（原 `sparc17.py`）。存在数据索引错位，且未剥离重子项，其得出的 \(C_{\text{ours}}\) 随 \(q\) 的斜率与形态依赖结论（后来被证明是代数假象）会引发误解。已被 `c_q_verification.py` 完全取代。
-*   **`bullet01.py`** — 早期子弹星系团验证代码，已被补充了具体气体贡献的 `bullet01a.py` 取代。
-*   **`lens01a.py` / `lens01b.py`** — 早期透镜验证脚本。当前已采用更为严谨的 BCG/ICM 质量比扫描（`bcgicm.py`）替代。
+- `kappa_solver2.py`：共享轴对称有限体积 \(p=3\) 求解器。
+- `ring_projection_derive.py`、`geom_slope_rules.py`、`geom_q_bound.py`、`n_float_scan.py`：\(2/\pi\) 投影因子、闭合斜率规则与 \(q\) 边界。
+- `spherical_branch_derive.py`、`k_achievable_range.py`、`direction_flux.py`：球对称分支、椭球扫描与方向通量。
+- `disk_family_scan.py`、`disk_gas_scan.py`、`channel_decomp_v2.py`：盘模型与 NGC 6503 数据加载。
+- `forward_geo_twopi.py`、`forward_ngc6503_twopi.py`、`b2_a0app_twopi.py`：正向几何、NGC 6503 端到端检验与 175 星系表观标度统计。
+- `thickness_effect_check.py`、`thickness_sb_fit_2026-12-19.py`：盘厚度修正。
+- `physical_sparc_tables_2026-12-19.py`：物理基准九箱表、\(n\) 浮动与六规则族。
+- `w0_n_sensitivity.py`：闭合参数敏感度。
 
----
+数据：`MassModels_Lelli2016c.mrt.txt`、`SPARC_Table1_Lelli2016.mrt`。
 
-## 三、 几个可供分享的物理图景
+### 02_sparc_stats
 
-**1. 暗能量的“橡皮筋”比喻**
-暗能量就像一根均匀弥漫的橡皮筋——它拉远星系（驱动宇宙膨胀），也同时拉长引力的有效作用范围（解释星系旋转曲线平坦化）。在 ZGD 中，暗能量不是超距作用，而是作用于整体空间的几何背景。
+物理基准下的 SPARC 175 星系统计。
 
-**2. 为什么 \(a_0\) 必然存在？**
-视界面以光速向外退行，光从宇宙深处赶来，在追赶中累积的时间延迟，等效于一个背景加速度 \(a_0 = c^2/R_p\)。这不是某个物体在加速，而是宇宙因果边界本身的属性。**光速有限 + 宇宙年龄有限 = \(a_0\) 必然存在**（光永远追不上视界，所以等效的“加速度”恒在）。
+- `sparc09.py`：渐近速度偏移、速度比值图与 \(\Delta\) 高估断层（`sparc_zgd_validation.png`、`sparc_delta_overestimation.png`）。
+- `sparc17.py`：175 星系外围最多 5 点统计（4 个仅 4 点星系取全部 4 点）：\(\eta\)、\(g\) 分布、\(q\) 分组、\(g>1\) 与属性检验。对应旧名 `full175_stats_physical.py`。
+- `c_q_verification.py`：\(q\)、\(g\)、\(C_{\rm ours}\) 分解与图。
+- `rar_truncation_test.py`：RAR 单参数拟合（\(g_{\rm RAR}=0.6901\)）与 \(f_{\rm trunc}\) 反演；输出 `direction2_rar_fit.png`、`direction2_ftrunc.png`。
+- `sigma_c_coverage.py`：\(\Sigma_c\) 与星系覆盖度检验。
+- `p7_joint_fit_physical_2026-12-19.py`：物理基准十五箱联合拟合（自包含，不依赖旧裸基准脚本）。
 
-**3. MOND 常数的真相：混合表象与环境稀释**
-在标准 MOND 中，经验常数 \(a_M \approx 1.2 \times 10^{-10} \text{ m/s}^2\) 是一个谜。ZGD 的代数分离（\(C_{\text{ours}} = q + g\)）表明，MOND 常数并非基本常数，而是**客观存在的重子项（\(q\)）**与**被宇宙网环境稀释后的几何项（\(g\)）**在速度平方上的混合产物。纯几何重整标度 \(g\) 在深端孤立矮星系中接近 0.66，在环境稠密的盘星系中降至 0.58。这一混合机制不仅完美解释了低加速度端的面密度相关性，也刚性要求了高加速度端必须引入截断（\(f_{\text{trunc}}\)）以回归广义相对论。
+数据：`MassModels_Lelli2016c.mrt.txt`、`SPARC_Table1_Lelli2016.mrt`。
 
-**4. 并合星系团的“暗物质晕”**
-并合星系团中观测到的所谓“暗物质晕”偏移，与普通星系的“暗物质晕”本质上是一样的，都是非线性几何修正场在密度过渡带和视线路径积分中的投影。ZGD 的数值扫描表明，透镜缺口的填补比例极其敏感于核心质量集中度（BCG/ICM 比），这与标准冷暗物质模型中晕质量的平滑分布预期形成了鲜明的判别。
+### 03_wide_binary
+
+宽双星原始 \(p=3\) 方程两点源三维直解及环境修正预言。
+
+- `wb_3d_solver_2026-12-18.py`、`wb_3d_scan_2026-12-18.py`、`wb_3d_box_2026-12-18.py`、`wb_3d_small_2026-12-18.py`：三维求解与收敛/箱长检查。
+- `wb_theta_job_2026-12-19.py`、`wb_stage2_s005_job.py`：角度与参数任务。
+- `wb_phase_avg_final_2026-12-19.py`：相位平均主表；`wb_phase_low.py`：低 \(s/\lambda\) 两点补算。
+- `wide_env_model_2026-12-18.py`、`wb_env_predictions.py`：局域环境模型与最终预言插值（对应主稿 `wb_env_predictions.py`）。
+- `run_box_checks_2026-12-19.sh`、`wb_auto_chain_2026-12-19.sh`：批量运行脚本。
+
+
+### 04_bullet_cluster
+
+- `bullet01a.py`：ZGD 有效引力场（物理基准 \(a_{0,\rm bg}\)）与透镜峰偏移计算；输出 `zgd_bullet_cluster_baseline.png`。
+- `bullet_newton_only01.py`：纯牛顿对照。
+
+### 05_lensing
+
+- `lensing_model.py`：共享模型与延展牛顿偏折的视线积分（`bcgicm.py` 与 `bcgicm_fbar_scan.py` 的必需依赖，须同目录）。
+- `bcgicm.py`：基准模型与质量比扫描。
+- `bcgicm_fbar_scan.py`：不同重子分数 \(f_{\rm bar}\) 的二维扫描。
+- `verify_corrected.py`：独立 Gauss–Legendre 复核（已统一使用物理基准 \(A_0=Z_0c^2/R_p\)）。
+- `lensing_appB_check.py`：附录 B 检查脚本（同样使用物理基准）。
+
+### 06_cosmology
+
+- `step1.py`–`step4.py`：DESI BAO 逐级拟合与重整化检验。
+- `caijue.py`：附录数值复现。
+- `madau_fit.py`：Madau 附录拟合；输出 `zgd_madau_fit_v2.png`。
+- `dz_renorm_test.py`、`dz_renorm_test_time.py`：\(\delta(z)\) 重整化测试。
+- 数据：`desi_gaussian_bao_ALL_GCcomb_mean.txt`、`desi_gaussian_bao_ALL_GCcomb_cov.txt`。
+
+### 07_solar_system_local_env
+
+- `mw_local_env.py`：太阳邻域银河系局域重子场/环境场模型（物理基准）。
+- `solar_system_constraint_2026-12-19.py`：土星处太阳系约束与 \(f_{\rm trunc}\) 尾指数要求。
+
+### 08_appendix01_cmb_h0
+
+- `habo01.py`：附篇01 全部数据处理、相关性检验与出图脚本；输入为同目录 `table3.dat`，生成 HEALPix 图与散点图。
+- `table3.dat`：Cosmicflows-4 星系群表（37,825 个有效星系群）。
+
+### 公开范围说明
+
+公开仓库只保留上述编号 `01`–`08` 的目录以及 `README.md`、`requirements.txt`、`.gitignore`。所有运行所需的输入数据均放在对应目录内；辅助核对脚本与历史裸基准旧版仅作本地留存，不随仓库发布。
+
+## 4. 主稿脚本名与本仓库对应
+
+| 主稿中提到的文件名 | 本仓库位置 |
+|---|---|
+| `sparc09.py` | `02_sparc_stats/sparc09.py`（物理基准） |
+| `sparc17.py` | `02_sparc_stats/sparc17.py`（物理基准 175 星系统计） |
+| `c_q_verification.py` | `02_sparc_stats/c_q_verification.py` |
+| `rar_truncation_test.py` | `02_sparc_stats/rar_truncation_test.py` |
+| `sigma_c_coverage.py` | `02_sparc_stats/sigma_c_coverage.py` |
+| `p7_joint_fit_physical_2026-12-19.py` | `02_sparc_stats/p7_joint_fit_physical_2026-12-19.py` |
+| `bullet01a.py`、`bullet_newton_only01.py` | `04_bullet_cluster/` |
+| `bcgicm.py`、`bcgicm_fbar_scan.py` | `05_lensing/` |
+| `madau_fit.py`、`step1.py`–`step4.py`、`caijue.py` | `06_cosmology/` |
+| `mw_local_env.py` | `07_solar_system_local_env/mw_local_env.py` |
+| `wb_3d_solver_*`、`wb_3d_scan_*`、`wb_theta_job_*` | `03_wide_binary/` |
+| `wb_phase_avg_final_*`、`wb_phase_low.py` | `03_wide_binary/` |
+| `wb_env_predictions.py` | `03_wide_binary/wb_env_predictions.py` |
+| `habo01.py`（附篇01） | `08_appendix01_cmb_h0/habo01.py` |
+
+其余论文脚本名与 `01_closure_forward/`、`05_lensing/` 中同名文件对应。
+
+## 5. 复跑核对基准（物理基准）
+
+快速运行核心脚本时应看到以下量级（四舍五入）：
+
+- `sparc09.py`：\(V_{\rm pred}/V_{\rm obs}\) 中位 `1.100`（68% CI `1.087–1.113`），均值 `1.157`；点质量违反 `35/175`；盘主导与中心集中组 \(\Delta\) 差 `0.0563/0.0037`，\(p=3.18\times10^{-13}\)。
+- `sparc17.py`：\(\eta\) 中位 `0.5516`、违反 `15/175`；\(g\) 中位 `0.5941`、IQR `[0.4429,0.7452]`；\(q\) 中位 `0.1947`；\(q\ge0.1\) 中位 \(g=0.5900\)（\(N=170\)），\(q<0.1\) 中位 \(g=0.6939\)（\(N=5\)），差 `0.1039`、\(p=0.2661\)；\(g>1\) 为 `22/175=12.57%`。
+- `rar_truncation_test.py`：线性拟合 \(g_{\rm RAR}=0.6901\)；未截断 \(x>3\) 中位 `−0.088 dex`、\(z=-2.6\)；加截断后 `+0.007 dex`、\(z=+0.1\)。
+- `sigma_c_coverage.py`：\(\Sigma_c\approx426.8\,M_\odot/{\rm pc^2}\)；自由斜率 `0.245±0.014`；强制斜率拟合 \(\Sigma_{c,\rm fit}=304.4\,M_\odot/{\rm pc^2}\)。
+- `bullet01a.py`：\(g_{\rm eff}\) 范围 `[1.534e-11, 1.814e-9] m/s²`；主团平均 \(g_{\rm eff,1}/g_{N,1}=4.50\)；\(\rho_{\rm eff}\) 峰值 `3.136e-21 kg/m³`；峰位 `(0.4774, 0.0038) Mpc`、预言偏移 `0.4775 Mpc = 99.5″`，偏移比值 `0.796`；次团核心 \(g_{\rm geo}/g_N=0.4217\)。
+- `c_q_verification.py`：\(C_{\rm ours}\) 中位约 `0.830`；全样本 \(q,g\) 中位约 `0.195/0.594`。
+- `08_appendix01_cmb_h0/habo01.py`：有效星系群 `37825`、有效像素 `2489`；\(H_0\) 中位 `67.608 km/s/Mpc`、标准差 `5.239`；Spearman \(r=-0.1287\)（\(p=1.16\times10^{-10}\)）、Pearson \(r=-0.1408\)（\(p=1.72\times10^{-12}\)）。
+
+## 6. 数据与来源
+
+以下外部数据文件均随仓库提供，便于直接复跑；若需从原始来源重新下载，使用下表入口。表中链接按原工作区保存的下载记录整理。
+
+| 数据 | 仓库内文件 | 原始来源 / 下载入口 | 引用与说明 |
+|---|---|---|---|
+| SPARC 旋转曲线与表 1 | `01_closure_forward/MassModels_Lelli2016c.mrt.txt`、`01_closure_forward/SPARC_Table1_Lelli2016.mrt`；`02_sparc_stats/` 下同文件副本 | <https://astroweb.cwru.edu/SPARC/> | Lelli, McGaugh & Schombert (2016), AJ 152, 157；`01` 与 `02` 各存一份，保证各目录脚本可独立按相对路径运行 |
+| DESI BAO 均值与协方差 | `06_cosmology/desi_gaussian_bao_ALL_GCcomb_mean.txt`、`06_cosmology/desi_gaussian_bao_ALL_GCcomb_cov.txt` | <https://data.desi.lbl.gov/public/papers/y3/bao-cosmo-params/README.html>；<https://github.com/CobayaSampler/bao_data/tree/master/desi_bao_dr2> | DESI BAO Gaussian `ALL_GCcomb` 均值与协方差；两个入口均来自原下载记录 |
+| Cosmicflows-4 星系群表 | `08_appendix01_cmb_h0/table3.dat` | <https://cdsarc.cds.unistra.fr/viz-bin/cat/J/ApJ/944/94> | CDS/VizieR 目录 `J/ApJ/944/94`；若 CDS 路径调整，可按该目录号检索；`table3.dat` 为附篇01 输入 |
+| 宽双星生产日志 | `03_wide_binary/wb_theta_*.log`、`03_wide_binary/wb_stage2_*.log` | 本仓库 `03_wide_binary/` 的生产输出 | 不是外部下载数据；既是生产记录，也是 `wb_phase_avg_final_2026-12-19.py` 与 `wb_phase_low.py` 的输入，请勿删除 |
+
+## 7. 维护说明与诚实清单
+
+- 本仓库整理自 ZGD 论文工作区中的现行/归档代码；`01`–`08` 核心目录全部 `.py` 已通过语法编译，主要脚本已在仓库之外的干净副本中直接运行核对。
+- 为保证可移植性，复制到本仓库时统一做了**相对脚本目录的路径处理**（输入数据与输出定位到脚本所在目录），并统一了全部数值脚本的物理基准 \(A_0=Z_0c^2/R_p\) 与现行主闭合参数；没有改变主结果口径。
+- 裸基准与迁移期的历史脚本已移入工作区本地参考 `归档/代码_本地参考/99_legacy/bare_to_physical_transition_2026-12-19/`，不随公开仓库发布；`forward_ngc6503_twopi.py` 中可选的 `thick_block_field_probe` 辅助核对未随仓库发布，缺失时自动跳过并在输出中注明。
+- 公开仓库之外的本地辅助与历史脚本未逐项重跑，不作为论文数值依据。
+- 本仓库不包含论文 PDF、编译产物与全部图件；图片由对应脚本运行生成。

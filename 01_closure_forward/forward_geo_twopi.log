@@ -1,0 +1,25 @@
+p=3 解: conv=True  ratio 中位 0.913 范围 0.894-1.128
+full solver x_a range: 0.0175--0.1774 (10.1x)
+
+[三参] 目标 h: 0.987 0.983 0.977 0.969 0.957 0.939 0.906 0.846 0.738
+  raw       best rms=0.099 lam=0.34 cover=5/9
+  exact-book best rms=0.019 lam=0.30 cover=4/9  残差=+0.023 +0.017 +0.000 -0.024
+  hm: 1.010 1.000 0.977 0.945 nan nan nan nan nan
+  cover x range: 0.0093--0.0343 (3.69x)
+  closure slope over cover: -0.0144
+
+[2/pi] 目标 h: 0.998 0.997 0.996 0.993 0.988 0.978 0.955 0.898 0.758
+  raw       best rms=0.089 lam=0.39 cover=5/9
+  exact-book best rms=0.017 lam=1.42 cover=4/9  残差=+0.024 +0.019 +0.012 -0.006
+  hm: nan nan nan 1.017 1.007 0.990 0.949 nan nan
+  cover x range: 0.0343--0.1557 (4.54x)
+  closure slope over cover: -0.0243
+
+斜率 dln g/dln x（ss=2.5--5, raw）= -0.0701
+斜率 dln g/dln x（0.02<x<0.25, exact-book）= -0.0798
+
+附加斜率扫描（同为 145 点采样，ss=2.5--5）:
+  fgas=0.50, rg=2Rd: -0.1049
+  beta=0.90 (q=0.25, 无气体): -0.0933
+  beta=0.93 (q=0.25, 无气体): -0.0772
+================================================================================
