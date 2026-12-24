@@ -5,7 +5,7 @@
 =================================================
 本文件当前作为 C4/C5 的共享模型库使用（DPL/LCDM 背景、CAMB 谱、DESI BAO
 残差与参数边界）。文件末尾的 main() 仍保留早期 binned 对角 CMB 拟合，
-不是 Appendix P 的官方 Plik-lite 结果；Appendix P 的官方似然链见
+不是本文 CMB 全谱相容性检验附录的官方 Plik-lite 结果；该附录的官方似然链见
 stageC4_official_*.py。
 限制（必须在结果中保留）：
 - 仍使用 Planck 2018 binned TT/TE/EE 对角误差，不是官方 Plik/clik 全协方差似然；

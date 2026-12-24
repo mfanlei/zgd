@@ -100,7 +100,7 @@ python 02_sparc_stats/sparc09.py
 - `madau_fit.py`：Madau 附录拟合；输出 `zgd_madau_fit_v2.png`。
 - `z0_error_check_2026-12-20.py`：用 DESI DR2 协方差与双幂律模型重算 \(H_0\) 的局部 Hessian 统计误差，\(64.84\pm0.85\)，并传播到 \(Z_0=0.9152\pm0.0120\)；日志同名 `.log`。
 - `dz_renorm_test.py`、`dz_renorm_test_time.py`：\(\delta(z)\) 重整化测试。
-- `cmb_stageC/`：Appendix P 的官方 Planck 似然全谱检验链与 Appendix O 的最后散射壳层厚度复算链；入口见 `cmb_stageC/README.md`。
+- `cmb_stageC/`：CMB 全谱相容性检验附录（`app:cmb_check`，现为最后一附录）的官方 Planck 似然全谱检验链；入口见 `cmb_stageC/README.md`。
 - 数据：`desi_gaussian_bao_ALL_GCcomb_mean.txt`、`desi_gaussian_bao_ALL_GCcomb_cov.txt`。CMB 阶段C的 Planck 官方 likelihood 数据不随仓库分发，需按 `cmb_stageC/README.md` 单独下载。
 
 ### 07_solar_system_local_env
@@ -131,11 +131,9 @@ python 02_sparc_stats/sparc09.py
 | `bcgicm.py`、`bcgicm_fbar_scan.py` | `05_lensing/` |
 | `madau_fit.py`、`step1.py`–`step4.py`、`caijue.py` | `06_cosmology/` |
 | `z0_error_check_2026-12-20.py` | `06_cosmology/z0_error_check_2026-12-20.py` |
-| `reproduce_appendixO.py` | `06_cosmology/cmb_stageC/reproduce_appendixO.py`（附录 O） |
 | `stageC3_formal_mcmc.py` | `06_cosmology/cmb_stageC/stageC3_formal_mcmc.py`（共享背景/CAMB 库） |
-| `stageC4_official_plik.py`、`stageC4_official_map.py`、`stageC4_official_mcmc.py`、`stageC4_final_comparison.py` | `06_cosmology/cmb_stageC/`（附录 P 官方似然链） |
-| `stageC5_fixedDR2_forward.py`、`stageC5_lensing_point.py` | `06_cosmology/cmb_stageC/`（附录 P 前向与 lensing 检查） |
-| `stageC14_visibility_weighting.py`、`stageC18_synchronous_compression_projection.py` | `06_cosmology/cmb_stageC/`（附录 O 辅助核对） |
+| `stageC4_official_plik.py`、`stageC4_official_map.py`、`stageC4_official_mcmc.py`、`stageC4_final_comparison.py` | `06_cosmology/cmb_stageC/`（CMB 全谱相容性检验附录官方似然链） |
+| `stageC5_fixedDR2_forward.py`、`stageC5_lensing_point.py` | `06_cosmology/cmb_stageC/`（CMB 全谱相容性检验附录前向与 lensing 检查） |
 | `mw_local_env.py` | `07_solar_system_local_env/mw_local_env.py` |
 | `wb_3d_solver_*`、`wb_3d_scan_*`、`wb_theta_job_*` | `03_wide_binary/` |
 | `wb_phase_avg_final_*`、`wb_phase_low.py` | `03_wide_binary/` |
@@ -154,7 +152,6 @@ python 02_sparc_stats/sparc09.py
 - `sigma_c_coverage.py`：\(\Sigma_c\approx426.8\,M_\odot/{\rm pc^2}\)；自由斜率 `0.245±0.014`；强制斜率拟合 \(\Sigma_{c,\rm fit}=304.4\,M_\odot/{\rm pc^2}\)。
 - `bullet01a.py`：\(g_{\rm eff}\) 范围 `[1.534e-11, 1.814e-9] m/s²`；主团平均 \(g_{\rm eff,1}/g_{N,1}=4.50\)；\(\rho_{\rm eff}\) 峰值 `3.136e-21 kg/m³`；峰位 `(0.4774, 0.0038) Mpc`、预言偏移 `0.4775 Mpc = 99.5″`，偏移比值 `0.796`；次团核心 \(g_{\rm geo}/g_N=0.4217\)。
 - `c_q_verification.py`：\(C_{\rm ours}\) 中位约 `0.830`；全样本 \(q,g\) 中位约 `0.195/0.594`。
-- `06_cosmology/cmb_stageC/reproduce_appendixO.py`：\(\omega_c^{\rm bare}=0.123434\)、\(\omega_c^{\rm floor}=0.120831\)、\(\omega_c^{\rm est}=0.120172\)、\(\omega_b=0.022274\)；可见度分位 \(Q_{16}/Q_{50}/Q_{84}\approx956.2/1061.0/1145.1\)；全宽 \(4.92\%/10.08\%/15.49\%\)。
 - `06_cosmology/cmb_stageC/stageC4_final_comparison.py`（用归档链）：\(\Delta\log L_{\rm max}\simeq3.81\)、\(\Delta{\rm AIC}\simeq-3.62\)、\(H_{0,\rm DPL}-H_{0,\Lambda CDM}\simeq-3.89\)；完整结果写入 `results/stageC4_mcmc_comparison.json`。
 - `08_appendix01_cmb_h0/habo01.py`：有效星系群 `37825`、有效像素 `2489`；\(H_0\) 中位 `67.608 km/s/Mpc`、标准差 `5.239`；Spearman \(r=-0.1287\)（\(p=1.16\times10^{-10}\)）、Pearson \(r=-0.1408\)（\(p=1.72\times10^{-12}\)）。
 
@@ -167,7 +164,7 @@ python 02_sparc_stats/sparc09.py
 | SPARC 旋转曲线与表 1 | `01_closure_forward/MassModels_Lelli2016c.mrt.txt`、`01_closure_forward/SPARC_Table1_Lelli2016.mrt`；`02_sparc_stats/` 下同文件副本 | <https://astroweb.cwru.edu/SPARC/> | Lelli, McGaugh & Schombert (2016), AJ 152, 157；`01` 与 `02` 各存一份，保证各目录脚本可独立按相对路径运行 |
 | DESI BAO 均值与协方差 | `06_cosmology/desi_gaussian_bao_ALL_GCcomb_mean.txt`、`06_cosmology/desi_gaussian_bao_ALL_GCcomb_cov.txt` | <https://data.desi.lbl.gov/public/papers/y3/bao-cosmo-params/README.html>；<https://github.com/CobayaSampler/bao_data/tree/master/desi_bao_dr2> | DESI BAO Gaussian `ALL_GCcomb` 均值与协方差；两个入口均来自原下载记录 |
 | Cosmicflows-4 星系群表 | `08_appendix01_cmb_h0/table3.dat` | <https://cdsarc.cds.unistra.fr/viz-bin/cat/J/ApJ/944/94> | CDS/VizieR 目录 `J/ApJ/944/94`；若 CDS 路径调整，可按该目录号检索；`table3.dat` 为附篇01 输入（约 4.9 MB，已随仓库提供） |
-| Planck 2018 官方 likelihood（`plc_3.0`） | 不随仓库分发（外部大文件） | Planck Legacy Archive <https://pla.esac.esa.int/>；数据包名 `COM_Likelihood_Data-baseline_R3.00.tar.gz` | 解压后得到 `baseline/plc_3.0/`，设置 `ZGD_PLANCK_LIKELIHOOD_DIR` 指向它；所需子路径见 `06_cosmology/cmb_stageC/README.md`。不下载该数据时，附录 O 的 `reproduce_appendixO.py` 仍可独立运行，附录 P 的官方似然链不可运行 |
+| Planck 2018 官方 likelihood（`plc_3.0`） | 不随仓库分发（外部大文件） | Planck Legacy Archive <https://pla.esac.esa.int/>；数据包名 `COM_Likelihood_Data-baseline_R3.00.tar.gz` | 解压后得到 `baseline/plc_3.0/`，设置 `ZGD_PLANCK_LIKELIHOOD_DIR` 指向它；所需子路径见 `06_cosmology/cmb_stageC/README.md`。不下载该数据时，CMB 全谱相容性检验附录的官方似然链不可运行 |
 | CMB MCMC 归档链 | `06_cosmology/cmb_stageC/results/stageC4_dpl_chain.npz`、`stageC4_lcdm_chain.npz` | 本仓库 `06_cosmology/cmb_stageC/results/` 归档输出 | 约 0.8–0.9 MB/个；用于 `stageC4_final_comparison.py` 免重跑 MCMC；若不上传，可按下节命令重跑约 3 小时/模型 |
 | 宽双星生产日志 | `03_wide_binary/wb_theta_*.log`、`03_wide_binary/wb_stage2_*.log` | 本仓库 `03_wide_binary/` 的生产输出 | 不是外部下载数据；既是生产记录，也是 `wb_phase_avg_final_2026-12-19.py` 与 `wb_phase_low.py` 的输入，请勿删除 |
 
