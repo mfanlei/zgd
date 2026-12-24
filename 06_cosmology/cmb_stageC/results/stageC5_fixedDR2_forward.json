@@ -1,0 +1,129 @@
+{
+  "description": "P1 fixed DR2 background + standard early anchor; Planck Plik-lite + low-ell; no lensing; no BAO in CMB likelihood",
+  "wb_fixed": 0.02237,
+  "a_planck_sigma": 0.0025,
+  "dr2_background": {
+    "dpl": {
+      "model": "dpl",
+      "x": [
+        22.253910808773124,
+        13.222306906442894,
+        0.06498050145127172,
+        0.14271183849496477
+      ],
+      "wb": 0.02237,
+      "H0": 64.87574073229553,
+      "rd": 147.011764296424,
+      "chi2_bao": 5.501508279683768,
+      "ndof": 9,
+      "success": true,
+      "sig": [
+        4.977040818819913,
+        3.7602746733759074,
+        0.019939344303670926,
+        0.017059417218752194
+      ],
+      "x0": [
+        22.25,
+        13.22,
+        0.065,
+        0.1427
+      ],
+      "bounds": {
+        "lb": [
+          1.0,
+          1.0,
+          0.005,
+          0.11
+        ],
+        "ub": [
+          60.0,
+          60.0,
+          0.3,
+          0.18
+        ]
+      }
+    },
+    "lcdm": {
+      "model": "lcdm",
+      "x": [
+        68.85207257443888,
+        0.14086712915713837
+      ],
+      "wb": 0.02237,
+      "chi2_bao": 10.28347669283828,
+      "ndof": 11,
+      "success": true,
+      "sig": [
+        0.3848575276674178,
+        0.004611532801166981
+      ],
+      "x0": [
+        68.85,
+        0.1409
+      ],
+      "bounds": {
+        "lb": [
+          55.0,
+          0.11
+        ],
+        "ub": [
+          75.0,
+          0.18
+        ]
+      }
+    }
+  },
+  "fixed_background_planck_fit": {
+    "dpl": {
+      "x": [
+        2.120226628376345,
+        0.9693867491146885,
+        0.057955163182400814,
+        1.0005392551981285
+      ],
+      "As9": 2.120226628376345,
+      "ns": 0.9693867491146885,
+      "tau": 0.057955163182400814,
+      "A_planck": 1.0005392551981285,
+      "cmb_logL_raw": -586.2739328643986,
+      "logpost": -586.2971965578953,
+      "components": [
+        -376.3571060236394,
+        -11.502330804431864,
+        -198.41449603632734
+      ],
+      "chi2_bao_at_fixed": 5.501508279683769,
+      "success": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "nfev": 470
+    },
+    "lcdm": {
+      "x": [
+        2.1024293696487915,
+        0.972374404077139,
+        0.05654633233243557,
+        1.0005371900930988
+      ],
+      "As9": 2.1024293696487915,
+      "ns": 0.972374404077139,
+      "tau": 0.05654633233243557,
+      "A_planck": 1.0005371900930988,
+      "cmb_logL_raw": -552.1173434656837,
+      "logpost": -552.1404293213735,
+      "components": [
+        -342.87655803975576,
+        -11.073373648859501,
+        -198.1674117770684
+      ],
+      "chi2_bao_at_fixed": 10.283476692838281,
+      "success": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "nfev": 475
+    }
+  },
+  "delta_logL_raw_dpl_minus_lcdm": -34.156589398714914,
+  "delta_logpost_dpl_minus_lcdm": -34.15676723652177,
+  "wall_sec": 283.49221420288086,
+  "note": "Early params As, ns, tau, A_planck are shared and fitted to Planck; background is fixed by DESI DR2 only. Not a full Planck analysis."
+}

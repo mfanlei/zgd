@@ -1,0 +1,44 @@
+{
+  "model": "lcdm",
+  "free_aplanck": false,
+  "x0_c3": [
+    68.44667957713678,
+    0.141036231711602,
+    0.022490162152351906,
+    2.1391564038974473,
+    0.9679785595359259,
+    0.06485727603006464
+  ],
+  "xmap": [
+    68.41618519551875,
+    0.14013833202712966,
+    0.022529237733045486,
+    2.137781129361881,
+    0.9719625414833668,
+    0.06692431917254894
+  ],
+  "logL_start": -520.5299309441423,
+  "logL_map": -510.4694111907251,
+  "components_start": [
+    -303.01259206171824,
+    -11.680194939649624,
+    -199.69022727728589
+  ],
+  "components_map": [
+    -293.00589940562213,
+    -11.181278012384382,
+    -200.04734757605365
+  ],
+  "chi2_BAO_start": 12.293833330977105,
+  "chi2_BAO_map": 12.469772393329931,
+  "success": true,
+  "nfev": 497,
+  "wall_sec": 136.42712903022766,
+  "settings": {
+    "likelihood": "PLANCK2018 baseline plik_lite TTTEEE + commander low-TT + simall low-EE; no lensing",
+    "A_planck": "fixed 1.0",
+    "tau_prior": "none (low-ell EE included)",
+    "bao": "DESI DR2 13-point, C3 covariance"
+  },
+  "note": "MAP only; not MCMC; official plik_lite + low-l; no lensing"
+}

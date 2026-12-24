@@ -7,8 +7,8 @@
 #   (3) 通过则跑 L8 N321 s=2 中间角度 15..75
 #   (4) 跑 L12 N161 sigma=0.30 s=3,4,5 全角度表
 set -u
-cd /Users/ryan/Documents/Paper/temp
-PY=/Users/ryan/miniconda3/bin/python
+cd "$(dirname "$0")"
+PY="${PYTHON:-python3}"
 export OMP_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 MASTER=wb_auto_chain_master_2026-12-19.log

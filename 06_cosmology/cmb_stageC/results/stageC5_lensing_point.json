@@ -1,0 +1,19 @@
+{
+  "c4_dpl_map": {
+    "lens_logL": -4.580042991637659,
+    "pp_max": 1.431847026908578e-07
+  },
+  "c4_lcdm_map": {
+    "lens_logL": -4.765105349312748,
+    "pp_max": 1.3755986867686257e-07
+  },
+  "fixed_dr2_dpl": {
+    "lens_logL": -4.5293111567271005,
+    "pp_max": 1.3928434723643589e-07
+  },
+  "fixed_dr2_lcdm": {
+    "lens_logL": -5.384668725792778,
+    "pp_max": 1.3542678389388747e-07
+  },
+  "note": "Fixed-point lensing check only; no MCMC; CMB-marged lensing likelihood; A_planck applied."
+}

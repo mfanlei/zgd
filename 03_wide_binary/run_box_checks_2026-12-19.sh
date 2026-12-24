@@ -1,8 +1,8 @@
 #!/bin/bash
 # run_box_checks_2026-12-19.sh — 在本地 Terminal 运行：箱长复核（L=6, s=1/1.5；L=8, s=2 端点）
 set -e
-cd /Users/ryan/Documents/Paper/temp
-PY=/Users/ryan/miniconda3/bin/python
+cd "$(dirname "$0")"
+PY="${PYTHON:-python3}"
 export OMP_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 

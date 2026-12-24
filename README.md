@@ -21,7 +21,7 @@ a_{0,\rm bg}=Z_0a_0=1.8693554\times10^{-10}\ \mathrm{m\,s^{-2}},
 ├── 03_wide_binary/               宽双星两点源 p=3 三维直解与预言
 ├── 04_bullet_cluster/            子弹星系团 1E 0657-56 偏移与牛顿对照
 ├── 05_lensing/                   星系团强透镜（BCG+ICM 模型与 f_bar 扫描）
-├── 06_cosmology/                 DESI BAO、Madau 附录与 Δ(z) 重整化脚本
+├── 06_cosmology/                 DESI BAO、CMB 阶段C、Madau 附录与 Δ(z) 重整化脚本
 ├── 07_solar_system_local_env/    太阳系约束与银河系局域环境场
 └── 08_appendix01_cmb_h0/         附篇01：局部 H0–物质密度相关性（Cosmicflows-4）
 ```
@@ -33,7 +33,7 @@ pip install -r requirements.txt
 python 02_sparc_stats/sparc09.py
 ```
 
-- Python 3.9 及以上；依赖 `numpy`、`scipy`、`matplotlib`、`pandas`，附篇01 另需 `healpy`（已列入 `requirements.txt`）。
+- Python 3.9 及以上；依赖 `numpy`、`scipy`、`matplotlib`、`pandas`，附篇01 另需 `healpy`（已列入 `requirements.txt`）。CMB 阶段C另需 `camb==2.0.5`、`emcee==3.1.6`、`clipy-like==0.15` 与 NumPy 2.x，见 `06_cosmology/cmb_stageC/requirements-cmb.txt`。
 - 核心脚本统一使用**相对于脚本自身目录**的路径读取数据与写出结果，因此可以从仓库根目录或任意工作目录直接运行；每个目录所需的数据文件已随对应目录附上。
 - 公开仓库只包含编号 `01`–`08` 的目录、`README.md`、`requirements.txt` 与 `.gitignore`；历史旧版与辅助脚本不在公开仓库中。
 - 运行宽双星扫描前请确认机器负载；`03_wide_binary/` 中的 `.sh` 为批量/续跑脚本，`wb_theta_*.log` 等日志既是生产记录，也是 `wb_phase_avg_final_2026-12-19.py` 与 `wb_phase_low.py` 的输入数据，请勿删除。
@@ -98,8 +98,10 @@ python 02_sparc_stats/sparc09.py
 - `step1.py`–`step4.py`：DESI BAO 逐级拟合与重整化检验。
 - `caijue.py`：附录数值复现。
 - `madau_fit.py`：Madau 附录拟合；输出 `zgd_madau_fit_v2.png`。
+- `z0_error_check_2026-12-20.py`：用 DESI DR2 协方差与双幂律模型重算 \(H_0\) 的局部 Hessian 统计误差，\(64.84\pm0.85\)，并传播到 \(Z_0=0.9152\pm0.0120\)；日志同名 `.log`。
 - `dz_renorm_test.py`、`dz_renorm_test_time.py`：\(\delta(z)\) 重整化测试。
-- 数据：`desi_gaussian_bao_ALL_GCcomb_mean.txt`、`desi_gaussian_bao_ALL_GCcomb_cov.txt`。
+- `cmb_stageC/`：Appendix P 的官方 Planck 似然全谱检验链与 Appendix O 的最后散射壳层厚度复算链；入口见 `cmb_stageC/README.md`。
+- 数据：`desi_gaussian_bao_ALL_GCcomb_mean.txt`、`desi_gaussian_bao_ALL_GCcomb_cov.txt`。CMB 阶段C的 Planck 官方 likelihood 数据不随仓库分发，需按 `cmb_stageC/README.md` 单独下载。
 
 ### 07_solar_system_local_env
 
@@ -128,6 +130,12 @@ python 02_sparc_stats/sparc09.py
 | `bullet01a.py`、`bullet_newton_only01.py` | `04_bullet_cluster/` |
 | `bcgicm.py`、`bcgicm_fbar_scan.py` | `05_lensing/` |
 | `madau_fit.py`、`step1.py`–`step4.py`、`caijue.py` | `06_cosmology/` |
+| `z0_error_check_2026-12-20.py` | `06_cosmology/z0_error_check_2026-12-20.py` |
+| `reproduce_appendixO.py` | `06_cosmology/cmb_stageC/reproduce_appendixO.py`（附录 O） |
+| `stageC3_formal_mcmc.py` | `06_cosmology/cmb_stageC/stageC3_formal_mcmc.py`（共享背景/CAMB 库） |
+| `stageC4_official_plik.py`、`stageC4_official_map.py`、`stageC4_official_mcmc.py`、`stageC4_final_comparison.py` | `06_cosmology/cmb_stageC/`（附录 P 官方似然链） |
+| `stageC5_fixedDR2_forward.py`、`stageC5_lensing_point.py` | `06_cosmology/cmb_stageC/`（附录 P 前向与 lensing 检查） |
+| `stageC14_visibility_weighting.py`、`stageC18_synchronous_compression_projection.py` | `06_cosmology/cmb_stageC/`（附录 O 辅助核对） |
 | `mw_local_env.py` | `07_solar_system_local_env/mw_local_env.py` |
 | `wb_3d_solver_*`、`wb_3d_scan_*`、`wb_theta_job_*` | `03_wide_binary/` |
 | `wb_phase_avg_final_*`、`wb_phase_low.py` | `03_wide_binary/` |
@@ -146,23 +154,27 @@ python 02_sparc_stats/sparc09.py
 - `sigma_c_coverage.py`：\(\Sigma_c\approx426.8\,M_\odot/{\rm pc^2}\)；自由斜率 `0.245±0.014`；强制斜率拟合 \(\Sigma_{c,\rm fit}=304.4\,M_\odot/{\rm pc^2}\)。
 - `bullet01a.py`：\(g_{\rm eff}\) 范围 `[1.534e-11, 1.814e-9] m/s²`；主团平均 \(g_{\rm eff,1}/g_{N,1}=4.50\)；\(\rho_{\rm eff}\) 峰值 `3.136e-21 kg/m³`；峰位 `(0.4774, 0.0038) Mpc`、预言偏移 `0.4775 Mpc = 99.5″`，偏移比值 `0.796`；次团核心 \(g_{\rm geo}/g_N=0.4217\)。
 - `c_q_verification.py`：\(C_{\rm ours}\) 中位约 `0.830`；全样本 \(q,g\) 中位约 `0.195/0.594`。
+- `06_cosmology/cmb_stageC/reproduce_appendixO.py`：\(\omega_c^{\rm bare}=0.123434\)、\(\omega_c^{\rm floor}=0.120831\)、\(\omega_c^{\rm est}=0.120172\)、\(\omega_b=0.022274\)；可见度分位 \(Q_{16}/Q_{50}/Q_{84}\approx956.2/1061.0/1145.1\)；全宽 \(4.92\%/10.08\%/15.49\%\)。
+- `06_cosmology/cmb_stageC/stageC4_final_comparison.py`（用归档链）：\(\Delta\log L_{\rm max}\simeq3.81\)、\(\Delta{\rm AIC}\simeq-3.62\)、\(H_{0,\rm DPL}-H_{0,\Lambda CDM}\simeq-3.89\)；完整结果写入 `results/stageC4_mcmc_comparison.json`。
 - `08_appendix01_cmb_h0/habo01.py`：有效星系群 `37825`、有效像素 `2489`；\(H_0\) 中位 `67.608 km/s/Mpc`、标准差 `5.239`；Spearman \(r=-0.1287\)（\(p=1.16\times10^{-10}\)）、Pearson \(r=-0.1408\)（\(p=1.72\times10^{-12}\)）。
 
 ## 6. 数据与来源
 
-以下外部数据文件均随仓库提供，便于直接复跑；若需从原始来源重新下载，使用下表入口。表中链接按原工作区保存的下载记录整理。
+以下数据除特别注明外均随仓库提供，便于直接复跑；若需从原始来源重新下载或文件过大无法随仓库分发，使用下表入口。表中链接按原工作区保存的下载记录整理。
 
 | 数据 | 仓库内文件 | 原始来源 / 下载入口 | 引用与说明 |
 |---|---|---|---|
 | SPARC 旋转曲线与表 1 | `01_closure_forward/MassModels_Lelli2016c.mrt.txt`、`01_closure_forward/SPARC_Table1_Lelli2016.mrt`；`02_sparc_stats/` 下同文件副本 | <https://astroweb.cwru.edu/SPARC/> | Lelli, McGaugh & Schombert (2016), AJ 152, 157；`01` 与 `02` 各存一份，保证各目录脚本可独立按相对路径运行 |
 | DESI BAO 均值与协方差 | `06_cosmology/desi_gaussian_bao_ALL_GCcomb_mean.txt`、`06_cosmology/desi_gaussian_bao_ALL_GCcomb_cov.txt` | <https://data.desi.lbl.gov/public/papers/y3/bao-cosmo-params/README.html>；<https://github.com/CobayaSampler/bao_data/tree/master/desi_bao_dr2> | DESI BAO Gaussian `ALL_GCcomb` 均值与协方差；两个入口均来自原下载记录 |
-| Cosmicflows-4 星系群表 | `08_appendix01_cmb_h0/table3.dat` | <https://cdsarc.cds.unistra.fr/viz-bin/cat/J/ApJ/944/94> | CDS/VizieR 目录 `J/ApJ/944/94`；若 CDS 路径调整，可按该目录号检索；`table3.dat` 为附篇01 输入 |
+| Cosmicflows-4 星系群表 | `08_appendix01_cmb_h0/table3.dat` | <https://cdsarc.cds.unistra.fr/viz-bin/cat/J/ApJ/944/94> | CDS/VizieR 目录 `J/ApJ/944/94`；若 CDS 路径调整，可按该目录号检索；`table3.dat` 为附篇01 输入（约 4.9 MB，已随仓库提供） |
+| Planck 2018 官方 likelihood（`plc_3.0`） | 不随仓库分发（外部大文件） | Planck Legacy Archive <https://pla.esac.esa.int/>；数据包名 `COM_Likelihood_Data-baseline_R3.00.tar.gz` | 解压后得到 `baseline/plc_3.0/`，设置 `ZGD_PLANCK_LIKELIHOOD_DIR` 指向它；所需子路径见 `06_cosmology/cmb_stageC/README.md`。不下载该数据时，附录 O 的 `reproduce_appendixO.py` 仍可独立运行，附录 P 的官方似然链不可运行 |
+| CMB MCMC 归档链 | `06_cosmology/cmb_stageC/results/stageC4_dpl_chain.npz`、`stageC4_lcdm_chain.npz` | 本仓库 `06_cosmology/cmb_stageC/results/` 归档输出 | 约 0.8–0.9 MB/个；用于 `stageC4_final_comparison.py` 免重跑 MCMC；若不上传，可按下节命令重跑约 3 小时/模型 |
 | 宽双星生产日志 | `03_wide_binary/wb_theta_*.log`、`03_wide_binary/wb_stage2_*.log` | 本仓库 `03_wide_binary/` 的生产输出 | 不是外部下载数据；既是生产记录，也是 `wb_phase_avg_final_2026-12-19.py` 与 `wb_phase_low.py` 的输入，请勿删除 |
 
 ## 7. 维护说明与诚实清单
 
 - 本仓库整理自 ZGD 论文工作区中的现行/归档代码；`01`–`08` 核心目录全部 `.py` 已通过语法编译，主要脚本已在仓库之外的干净副本中直接运行核对。
-- 为保证可移植性，复制到本仓库时统一做了**相对脚本目录的路径处理**（输入数据与输出定位到脚本所在目录），并统一了全部数值脚本的物理基准 \(A_0=Z_0c^2/R_p\) 与现行主闭合参数；没有改变主结果口径。
+- 为保证可移植性，复制到本仓库时统一做了**相对脚本目录的路径处理**（输入数据与输出定位到脚本所在目录），并统一了全部数值脚本的物理基准 \(A_0=Z_0c^2/R_p\) 与现行主闭合参数；没有改变主结果口径。`03_wide_binary/` 下的两个 `.sh` 批处理脚本也已改为 `cd "$(dirname "$0")"` 与 `${PYTHON:-python3}`，不再依赖本机绝对路径。
 - 裸基准与迁移期的历史脚本已移入工作区本地参考 `归档/代码_本地参考/99_legacy/bare_to_physical_transition_2026-12-19/`，不随公开仓库发布；`forward_ngc6503_twopi.py` 中可选的 `thick_block_field_probe` 辅助核对未随仓库发布，缺失时自动跳过并在输出中注明。
 - 公开仓库之外的本地辅助与历史脚本未逐项重跑，不作为论文数值依据。
 - 本仓库不包含论文 PDF、编译产物与全部图件；图片由对应脚本运行生成。

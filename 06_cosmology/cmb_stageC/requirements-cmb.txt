@@ -1,0 +1,6 @@
+numpy>=2.0
+scipy>=1.11
+camb==2.0.5
+emcee==3.1.6
+clipy-like==0.15
+astropy>=5

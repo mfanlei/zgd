@@ -1,0 +1,19 @@
+{
+  "model": "Planck 2018 baseline test point",
+  "params": {
+    "H0": 67.36,
+    "ombh2": 0.02237,
+    "omch2": 0.12,
+    "tau": 0.0544,
+    "As": 2.1e-09,
+    "ns": 0.9649,
+    "mnu": 0.06
+  },
+  "loglike": {
+    "plik_lite_TTTEEE": -292.1010842244426,
+    "commander_low_TT": -11.728654097918934,
+    "simall_low_EE": -198.06344786661174,
+    "total_no_lensing": -501.8931861889733
+  },
+  "note": "single-point smoke test; no lensing; not MCMC; D_l converted to C_l before clik"
+}
